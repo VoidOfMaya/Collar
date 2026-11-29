@@ -2,11 +2,22 @@ import { Router, Request, Response } from "express";
 import { authControl } from "./authControllers.js";
 
 const authRouter: Router= Router();
+/*
+-   refresh if session exists
+-   register new user
+-   local login
+-   authenticate local login with code
 
+-   authenticate with passport.js google
+-   authenticate with passport.js apple
+-   logout
+*/
 authRouter.get('/refresh', authControl.refresh) 
 authRouter.post('/register', authControl.register) 
-authRouter.get('/login', authControl.localLogin) 
-authRouter.get('/logout',authControl.logout )
+authRouter.post('/login', authControl.localLogin) 
+authRouter.post('/google')
+authRouter.post('/apple')
+authRouter.post('/logout',authControl.logout )
 
 export{
     authRouter

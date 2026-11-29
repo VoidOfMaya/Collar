@@ -3,6 +3,7 @@ import { corsOpts } from './cors.js';
 import cors from 'cors';
 import passport from 'passport';
 import cookieParser from 'cookie-parser';
+import { setPassport } from './features/auth/authMiddleware.js';
 import { pipe } from './features/routpipe.js';
 
 
@@ -16,6 +17,7 @@ app.use(express.urlencoded({extended: true}));//=> Enable URL-encoded form data 
 
 //passport setup
 //task call passport config midlleware 
+setPassport();
 app.use(passport.initialize());
 
 //parse cookies

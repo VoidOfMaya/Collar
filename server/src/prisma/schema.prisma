@@ -38,8 +38,6 @@ model User{
   
   bio             String? 
   photo           String?
-  lastOnline      DateTime?
-  isOnline        Boolean           @default(false)
   createdAt       DateTime          @default(now())
   isPrivate       Boolean           @default(false)
 
@@ -56,7 +54,7 @@ model Team{
   manager         User              @relation(fields: [managerId], references: [id]) 
 }
 
-model Role{
+model TeamRole{
   id              Int               @id @default(autoincrement())
   name            String
   discription     String?    
