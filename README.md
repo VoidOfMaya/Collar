@@ -23,7 +23,9 @@ Instead of spending hours at the end of each month sorting through scattered not
 -   user can set and view work locations per project
 -   user can designate other users as workers that day
 
-## Expected business data entities
+## Core business data model
+![Relational data model visualization](./docs/Untitled%20Diagram.drawio.png)
+
 ```json 
     User: 
         { 
@@ -39,7 +41,25 @@ Instead of spending hours at the end of each month sorting through scattered not
             hashed_password,
             createdAt,
         },
-    Role:{
+    client:{
+            id,
+            user_id,
+            projects[],
+            budget,
+        }
+    Company:{
+            id,
+            owner,
+            description.
+            created_at,
+            employees[]
+            managers[]
+            clients[]
+            projects[]
+            earnings,
+            spending,
+        }
+    team_role:{
             id,
             name,
             discription
@@ -68,8 +88,13 @@ Instead of spending hours at the end of each month sorting through scattered not
             id,
             name,
             discreption,
-            preset_meta:{}
+            workstat[],
         },
+    workStat:{
+            id,
+            name,
+            worktype_id
+        }
     project:{
             id,
             name => if no name givin assign (start date + workType.name )as default name,
@@ -80,7 +105,7 @@ Instead of spending hours at the end of each month sorting through scattered not
             Locations[],
             teams[],
             Entries[],
-            reminders[]
+            reminders[],
 
         },
     Work_entery:{
@@ -119,3 +144,21 @@ Instead of spending hours at the end of each month sorting through scattered not
     * who creates the reminder and who does the reminder sends a notification to?
     * if a project can have many teams does it make sense for it to have only one work type?
     * if more then one team works on the same project under the same worktype then effectively are they one team?
+
+## core MVP features:-
+1.  secure login with (local/android/apple) stratgies
+2.  workEntry logs containing
+```json
+    workEntry{
+        dateStarted,
+        dateEnded,
+        location,
+        workerCount,
+        Notes,
+        WorkType,
+        workEntryMetrics{...},
+    }
+```
+3.  end of day reminder/notification if entry is not closed out, auto close on end of day
+4.  organizing data into a viewable/downloadable pdf file
+5. project ownership transfer between teams
