@@ -1,5 +1,6 @@
 import { Router, Request, Response } from "express";
 import { authControl } from "./authControllers.js";
+import { validate } from "./inputValidations.js";
 
 const authRouter: Router= Router();
 /*
@@ -13,8 +14,8 @@ const authRouter: Router= Router();
 -   logout
 */
 authRouter.get('/refresh', authControl.refresh) 
-authRouter.post('/register', authControl.register) 
-authRouter.post('/login', authControl.localLogin) 
+authRouter.post('/register',validate.newAccount, authControl.register) 
+authRouter.post('/login', authControl.localLogin ) 
 //authRouter.post('/google')
 //authRouter.post('/apple')
 authRouter.post('/logout',authControl.logout )

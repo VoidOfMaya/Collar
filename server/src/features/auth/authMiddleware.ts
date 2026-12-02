@@ -1,6 +1,6 @@
 //passport local strategy
 import passport from "passport"; 
-import {ExtractJwt, Strategy} from "passport-jwt"
+import {ExtractJwt, Strategy as JwtStrategy} from "passport-jwt"
 import { prisma } from "../../lib/prisma.js";
 import { User } from "../../generated/prisma/client.js"; //imports the type for user from db schema
 import bcrypt from "bcryptjs";
@@ -20,7 +20,7 @@ const passportConfig=()=>{
         optionKeys: Object.keys(options)
     });
     //local strategy
-    passport.use(new Strategy(options, async( payload, done)=>{
+    passport.use(new JwtStrategy(options, async( payload, done)=>{
         try{
             const user= await prisma.user.findUnique({
                 where: {id: payload.id},
