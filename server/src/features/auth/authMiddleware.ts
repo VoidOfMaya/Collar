@@ -1,39 +1,56 @@
 //passport local strategy
 import passport from "passport"; 
-import {Strategy as LocalStrategy} from "passport-local"
+import {ExtractJwt, Strategy} from "passport-jwt"
 import { prisma } from "../../lib/prisma.js";
 import { User } from "../../generated/prisma/client.js"; //imports the type for user from db schema
 import bcrypt from "bcryptjs";
-const  setPassport =()=>{
-passport.use(
-    new LocalStrategy(async(email: string, password: string, done)=>{
-        try{
-            const user = await prisma.user.findUnique({where: {email}});          
-                if(!user){
-                    return done(null, false,{message: 'Incorrect username'});
-                }
-                if(user.password === null) return done(null, false,{message:'incorrect login method'})
-                const match= bcrypt.compare(password, user.password);
 
-                if(!match){
-                    return done(null, false, {message: 'Incorrect password'});
-                }
-                return done(null, user);
-            }catch(err){
-                return done(err);
-            }
-        })
-    )
+const key = process.env.API_KEY;
+if(!key){
+    throw new Error("APIKEY environment variable is missing");
 }
-const jwt = passport.authenticate('jwt',{session: false});
-const local = passport.authenticate('local',{session: false});
+const passportConfig=()=>{
+    //create jwt
+    const options = {
+        jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+        secretOrKey: key,
+    }
+    console.log('JWT configuration:', {
+        hasSecret: Boolean(options.secretOrKey),
+        optionKeys: Object.keys(options)
+    });
+    //local strategy
+    passport.use(new Strategy(options, async( payload, done)=>{
+        try{
+            const user= await prisma.user.findUnique({
+                where: {id: payload.id},
+                select:{
+                    id: true,
+                    firstName:true,
+                    lastName: true,
+                    email:true,
+                    birthDate:true,
+                    isVerified:true,
+                    bio: true,
+                    photo: true,
+                    lastOnline:true,
+                    isOnline: true,
+                    createdAt: true,
+                    isPrivate:true
+                }
+            });
+            if(!user) return done(null, false);
+            return done(null, user);
+        }catch(err){
+            console.error(err);
+            done(err)
+        }
+    }))
+}
 
-const isAuthenticaterd= {
-    jwt,
-    local
-};
+const isAuthenticaterd= passport.authenticate('jwt',{session: false});
 
 export{
-    setPassport,
+    passportConfig,
     isAuthenticaterd
 }

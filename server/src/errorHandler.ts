@@ -1,7 +1,7 @@
 export class ApiError extends Error {
     status: number;
     message: string;
-    details: string | null | undefined ;
+    details: any ;
     log: boolean | string;
     constructor(status: number = 500, message: string = '', details = null,log = false) {
         super(message);

@@ -15,8 +15,8 @@ const authRouter: Router= Router();
 authRouter.get('/refresh', authControl.refresh) 
 authRouter.post('/register', authControl.register) 
 authRouter.post('/login', authControl.localLogin) 
-authRouter.post('/google')
-authRouter.post('/apple')
+//authRouter.post('/google')
+//authRouter.post('/apple')
 authRouter.post('/logout',authControl.logout )
 
 export{

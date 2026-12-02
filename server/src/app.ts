@@ -3,8 +3,9 @@ import { corsOpts } from './cors.js';
 import cors from 'cors';
 import passport from 'passport';
 import cookieParser from 'cookie-parser';
-import { setPassport } from './features/auth/authMiddleware.js';
+import { passportConfig } from './features/auth/authMiddleware.js';
 import { pipe } from './features/routpipe.js';
+import { midware } from './features/midware.js';
 
 
 const app: Application = express();
@@ -17,14 +18,15 @@ app.use(express.urlencoded({extended: true}));//=> Enable URL-encoded form data 
 
 //passport setup
 //task call passport config midlleware 
-setPassport();
+passportConfig();
 app.use(passport.initialize());
 
 //parse cookies
-app.use(cookieParser(/*inserte a 32byte hex string cryptographic api key here*/));
+//app.use(cookieParser(/*inserte a 32byte hex string cryptographic api key here*/));
 
 // Business API ENDPOINTS:-
-app.use("/auth",pipe.authRouter)
+app.use("/auth",pipe.authRouter);
+app.use("/user", midware.isAuthenticaterd ,pipe.userRouter);
 
 
 

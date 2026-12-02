@@ -1,8 +1,9 @@
 import { authRouter } from "./auth/authRouter.js";
-import { Router } from "express";
+import { userRouter } from "./user/userRouter.js";
 
 const pipe={
-    authRouter
+    authRouter,
+    userRouter
 }
 
 export{
