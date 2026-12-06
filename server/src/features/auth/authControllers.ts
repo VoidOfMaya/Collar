@@ -36,11 +36,11 @@ const logout: Controller =async (req, res, next) =>{
 const localLogin: Controller =async (req, res, next) =>{
     //validation handler
     const errors = validationResult(req);
-    if(!errors.isEmpty()) return res.status(400).json({errors : errors.array()})
+    if(!errors.isEmpty()) res.status(400).json({errors : errors.array()})
     const data = matchedData(req);
     //logic
     try{
-        const result = await service.login(data);
+        const result = await service.login({email: data.email,password: data.password});
         //pushes threadID and refreshToken to cookies as an httpOnly 
         const production = process.env.NODE_ENV === 'production'
 
@@ -72,20 +72,13 @@ const localLogin: Controller =async (req, res, next) =>{
                 bio: result.user.bio,
                 photo: result.user.photo,
                 lastOnline: result.user.lastOnline,
-                isOnline: result.user.isOnline,
                 createdAt: result.user.createdAt,
                 isPrivate: result.user.isPrivate
             }, 
             accessToken: result.accessToken
         });
     }catch(err){
-        console.error({
-            message: err.message,
-            method: req.method,
-            path: req.originalUrl,
-            stack: err.stack,
-        });
-        res.status(401).json({error: err.message || 'Internal Server Error'})  
+        next(err)
     }
 }
 const googleLogin: Controller =async (req, res, next) =>{

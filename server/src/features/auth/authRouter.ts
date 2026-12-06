@@ -1,6 +1,7 @@
 import { Router, Request, Response } from "express";
 import { authControl } from "./authControllers.js";
 import { validate } from "./inputValidations.js";
+import { midware } from "../midware.js";
 
 const authRouter: Router= Router();
 /*
@@ -13,7 +14,7 @@ const authRouter: Router= Router();
 -   authenticate with passport.js apple
 -   logout
 */
-authRouter.get('/refresh', authControl.refresh) 
+authRouter.post('/refresh',midware.validateRtoken, authControl.refresh) 
 authRouter.post('/register',validate.newAccount, authControl.register) 
 authRouter.post('/login', authControl.localLogin ) 
 //authRouter.post('/google')

@@ -1,7 +1,8 @@
-import { isAuthenticaterd } from "./auth/authMiddleware.js"
+import { isAuthenticaterd, validateRtoken } from "./auth/authMiddleware.js"
 
 const midware={
     isAuthenticaterd,
+    validateRtoken
 }
 export{
     midware
