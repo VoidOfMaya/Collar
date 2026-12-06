@@ -59,7 +59,7 @@ const passportConfig=()=>{
     //Google strategy
     passport.use(new googleStrategy(
         options, 
-        async(accessToken, refreshToken, profile: Profile, done )=>{
+        async(req, accessToken, refreshToken, profile, done )=>{
         try{
             if(!profile) throw new Error('could not retrieve profile')
             const user = await service.verifyGoogleUser(profile);
