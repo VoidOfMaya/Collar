@@ -8,6 +8,11 @@ type RegistrationBody={
     lastName: string,
     birthDate: Date
 }
+type loginBody={
+    email: string,
+    password: string
+}
 export{
-    RegistrationBody
+    RegistrationBody,
+    loginBody
 }
