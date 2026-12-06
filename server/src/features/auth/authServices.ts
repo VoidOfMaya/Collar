@@ -1,6 +1,7 @@
 import { loginBody, RegistrationBody } from "../../types/userTypes.js";
 import { prisma } from "../../lib/prisma.js";
 import { ApiError } from "../../errorHandler.js";
+import { Profile } from "passport-google-oauth20";
 import jwt from "jsonwebtoken";
 import crypto from 'crypto';
 import bcrypt from "bcryptjs";
@@ -232,6 +233,37 @@ const removeTokenThread = async ( threadId: string ) =>{
         where:{threadId: threadId}
     })
 }
+const verifyGoogleUser = async (profile: Profile)=>{
+    // check if user already exists or create one
+
+    const firstName = profile._json.given_name;
+    const lastName = profile._json.family_name;
+    const email = profile.emails?.[0];
+    const rawProfile = (profile._json)
+    if (!profile ||!firstName || !lastName || !email?.value || !email.verified)throw new Error('invalid profile object');
+    
+    let record = await prisma.user.findUnique({
+        where: {googleId: rawProfile.sub},
+        select:{
+            id: true
+        }
+    })
+    
+    if(!record){
+        record = await prisma.user.create({
+            data:{
+                googleId: rawProfile.sub,
+                firstName: firstName,
+                lastName: lastName,
+                email: email.value
+            },
+            select:{
+                id: true
+            }
+        })
+    }
+    return record.id
+}
 const service = {
     register,
     login,
@@ -242,7 +274,8 @@ const service = {
     revokeRtoken,
     removeTokenThread,
     createAToken,
-    createRToken
+    createRToken,
+    verifyGoogleUser
 }
 export{
     service

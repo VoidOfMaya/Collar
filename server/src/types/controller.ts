@@ -4,4 +4,4 @@ export type Controller=(
     req: Request,
     res: Response,
     next: NextFunction
-)=> void | Promise<void>;
+)=> void | Promise<Response | void>;

@@ -1,25 +1,34 @@
 //passport local strategy
 import passport from "passport"; 
+import 'dotenv/config';
 import {ExtractJwt, Strategy as JwtStrategy} from "passport-jwt"
+import {Strategy as googleStrategy, Profile, StrategyOptionsWithRequest} from "passport-google-oauth20"
 import { prisma } from "../../lib/prisma.js";
 import { Controller } from "../../types/controller.js";
 import { ApiError } from "../../errorHandler.js";
+import { service } from "./authServices.js";
 
 const key = process.env.API_KEY;
 if(!key){
     throw new Error("APIKEY environment variable is missing");
 }
 const passportConfig=()=>{
-    //create jwt
-    const options = {
-        jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
-        secretOrKey: key,
+    //google options
+    if(!process.env.GOOGLE_CLIENT_ID) throw new Error('google client id not found');
+    if(!process.env.GOOGLE_SECRET) throw new Error('google key not found');
+
+
+    const options: StrategyOptionsWithRequest = {
+        clientID: process.env.GOOGLE_CLIENT_ID,
+        clientSecret: process.env.GOOGLE_SECRET,
+        passReqToCallback: true,
+        callbackURL: process.env.NODE_ENV === 'production' && !!process.env.GOOGLE_CALLBACK? 
+            process.env.GOOGLE_CALLBACK:
+            "http://localhost:3000/auth/google/callback"
     }
-    console.log('JWT configuration:', {
-        hasSecret: Boolean(options.secretOrKey),
-        optionKeys: Object.keys(options)
-    });
-    //local strategy
+
+    /*
+    local strategy
     passport.use(new JwtStrategy(options, async( payload, done)=>{
         try{
             const user= await prisma.user.findUnique({
@@ -44,6 +53,21 @@ const passportConfig=()=>{
         }catch(err){
             console.error(err);
             done(err)
+        }
+    }))
+    */
+    //Google strategy
+    passport.use(new googleStrategy(
+        options, 
+        async(accessToken, refreshToken, profile: Profile, done )=>{
+        try{
+            if(!profile) throw new Error('could not retrieve profile')
+            const user = await service.verifyGoogleUser(profile);
+            console.log(profile)
+            //return done(null, user);
+        }catch(err){
+            console.error(err);
+            //done(err)
         }
     }))
 }

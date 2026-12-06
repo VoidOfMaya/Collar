@@ -13,10 +13,9 @@ const refresh: Controller =async (req, res, next) =>{
         const oldToken = req.signedCookies.refreshToken
         const threadId = req.signedCookies.threadId
         if(!oldToken|| !threadId){
-            res.status(401).json({
-                code: 'Missing Credentials',
+            return res.status(401).json({
+                message: 'Missing Credentials',
             })
-
         }
 
         //validate token in db
@@ -27,7 +26,8 @@ const refresh: Controller =async (req, res, next) =>{
         if(refreshToken.grace){
             //get last known valid token for thread id
             newRToken = await service.getUpdatedtoken(refreshToken.threadId)
-            if(!newRToken) res.status(500).json({error: {messag: 'no token head was found!'}});
+            if(!newRToken) return res.status(500).json({error: {messag: 'no token head was found!'}});
+                
         }else{
             newRToken = await service.createRToken(refreshToken.userId,threadId,oldToken)
         }
@@ -65,7 +65,7 @@ const refresh: Controller =async (req, res, next) =>{
         );
         if(!user) throw new Error("something went wrong with user")
         //returns user and new access token
-        res.status(201).json({
+        return res.status(201).json({
             user:{
                 id: user.id,
                 email: user.email,
@@ -109,7 +109,7 @@ const logout: Controller =async (req, res, next) =>{
 const localLogin: Controller =async (req, res, next) =>{
     //validation handler
     const errors = validationResult(req);
-    if(!errors.isEmpty()) res.status(400).json({errors : errors.array()})
+    if(!errors.isEmpty()) throw new ApiError(400,"validation Error at user registration")
     const data = matchedData(req);
     //logic
     try{
@@ -154,8 +154,9 @@ const localLogin: Controller =async (req, res, next) =>{
         next(err)
     }
 }
-const googleLogin: Controller =async (req, res, next) =>{
+const googleCallBack: Controller =async (req, res, next) =>{
     try{
+    
         res.status(200).json({message: 'authentication route "/" accessed'})
     }catch(err){
         next(err)
@@ -174,6 +175,7 @@ const authControl = {
     refresh,
     register,
     localLogin,
+    googleCallBack,
     logout
 }
 

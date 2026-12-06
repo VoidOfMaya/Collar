@@ -2,6 +2,7 @@ import { Router, Request, Response } from "express";
 import { authControl } from "./authControllers.js";
 import { validate } from "./inputValidations.js";
 import { midware } from "../midware.js";
+import passport from "passport";
 
 const authRouter: Router= Router();
 /*
@@ -17,7 +18,16 @@ const authRouter: Router= Router();
 authRouter.post('/refresh',midware.validateRtoken, authControl.refresh) 
 authRouter.post('/register',validate.newAccount, authControl.register) 
 authRouter.post('/login', authControl.localLogin ) 
-//authRouter.post('/google')
+authRouter.get('/google/callback', 
+            passport.authenticate(
+                'google',
+                {
+                    session: false, 
+                    scope:["profile", "email"],
+                    failureRedirect: '/login'
+                }
+            ), 
+            authControl.googleCallBack)
 //authRouter.post('/apple')
 authRouter.post('/logout',authControl.logout )
 
