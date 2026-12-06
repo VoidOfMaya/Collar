@@ -234,7 +234,15 @@ const removeTokenThread = async ( threadId: string ) =>{
 }
 const service = {
     register,
-    login
+    login,
+    lastLoginUpdate,
+    validateRToken,
+    getUpdatedtoken,
+    getUserById,
+    revokeRtoken,
+    removeTokenThread,
+    createAToken,
+    createRToken
 }
 export{
     service
