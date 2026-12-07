@@ -243,7 +243,12 @@ const verifyGoogleUser = async (profile: Profile)=>{
     if (!profile ||!firstName || !lastName || !email?.value || !email.verified)throw new Error('invalid profile object');
     
     let record = await prisma.user.findUnique({
-        where: {googleId: rawProfile.sub}
+        where: {googleId: rawProfile.sub},
+        select:{
+            password: false,
+            googleId: false,
+            appleId: false
+        }
     })
     
     if(!record){
@@ -252,8 +257,14 @@ const verifyGoogleUser = async (profile: Profile)=>{
                 googleId: rawProfile.sub,
                 firstName: firstName,
                 lastName: lastName,
-                email: email.value
+                email: email.value,
+                photo: profile.photos?.[0].value
             },
+        select:{
+            password: false,
+            googleId: false,
+            appleId: false
+        }
         })
     }
     return record
