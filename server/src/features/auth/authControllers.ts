@@ -73,8 +73,6 @@ const refresh: Controller =async (req, res, next) =>{
                 lastName:user.lastName,
                 bio: user.bio,
                 photo: user.photo,
-                lastOnline: user.lastOnline,
-                isOnline: user.isOnline,
                 createdAt: user.createdAt,
                 isPrivate: user.isPrivate
             } ,
@@ -156,8 +154,21 @@ const localLogin: Controller =async (req, res, next) =>{
 }
 const googleCallBack: Controller =async (req, res, next) =>{
     try{
-    
-        res.status(200).json({message: 'authentication route "/" accessed'})
+        /*
+        {
+  id: '104253746046499342639',
+  displayName: 'Maya Maza',
+  name: { familyName: 'Maza', givenName: 'Maya' },
+  emails: [ { value: 'mayaofthevoid@gmail.com', verified: true } ],
+  photos: [
+    {
+      value: 'https://lh3.googleusercontent.com/a/ACg8ocKVmdYPNnu77es2jTgYejdqnK7nwzValKc-LN4uhWh4KKwpIA=s96-c'
+    }
+  ],
+        */
+       console.log('accessing google call back controller')
+        console.log(!!req.user? req.user: 'no req.user found')
+        res.redirect(`${process.env.WEB_CLIENT}`)
     }catch(err){
         next(err)
     }

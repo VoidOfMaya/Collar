@@ -243,10 +243,7 @@ const verifyGoogleUser = async (profile: Profile)=>{
     if (!profile ||!firstName || !lastName || !email?.value || !email.verified)throw new Error('invalid profile object');
     
     let record = await prisma.user.findUnique({
-        where: {googleId: rawProfile.sub},
-        select:{
-            id: true
-        }
+        where: {googleId: rawProfile.sub}
     })
     
     if(!record){
@@ -257,12 +254,12 @@ const verifyGoogleUser = async (profile: Profile)=>{
                 lastName: lastName,
                 email: email.value
             },
-            select:{
-                id: true
-            }
         })
     }
-    return record.id
+    return record
+}
+const getGooglUser = async (id: string)=>{
+
 }
 const service = {
     register,
@@ -275,7 +272,8 @@ const service = {
     removeTokenThread,
     createAToken,
     createRToken,
-    verifyGoogleUser
+    verifyGoogleUser,
+    getGooglUser
 }
 export{
     service

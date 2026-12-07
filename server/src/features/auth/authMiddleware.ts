@@ -64,10 +64,10 @@ const passportConfig=()=>{
             if(!profile) throw new Error('could not retrieve profile')
             const user = await service.verifyGoogleUser(profile);
             console.log(profile)
-            //return done(null, user);
+            return done(null, user);
         }catch(err){
             console.error(err);
-            //done(err)
+            done(err)
         }
     }))
 }

@@ -18,12 +18,12 @@ const authRouter: Router= Router();
 authRouter.post('/refresh',midware.validateRtoken, authControl.refresh) 
 authRouter.post('/register',validate.newAccount, authControl.register) 
 authRouter.post('/login', authControl.localLogin ) 
+authRouter.get('/google', passport.authenticate('google',{scope:["profile", "email"]}))
 authRouter.get('/google/callback', 
             passport.authenticate(
                 'google',
                 {
                     session: false, 
-                    scope:["profile", "email"],
                     failureRedirect: '/login'
                 }
             ), 
