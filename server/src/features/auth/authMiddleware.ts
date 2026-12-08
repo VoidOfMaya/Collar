@@ -7,6 +7,8 @@ import { prisma } from "../../lib/prisma.js";
 import { Controller } from "../../types/controller.js";
 import { ApiError } from "../../errorHandler.js";
 import { service } from "./authServices.js";
+import { User } from "../../generated/prisma/client.js";
+import { SafeUser } from "../../types/userTypes.js";
 
 const key = process.env.API_KEY;
 if(!key){
@@ -62,8 +64,7 @@ const passportConfig=()=>{
         async(req, accessToken, refreshToken, profile, done )=>{
         try{
             if(!profile) throw new Error('could not retrieve profile')
-            const user = await service.verifyGoogleUser(profile);
-            console.log(profile)
+            const user: SafeUser = await service.verifyGoogleUser(profile);
             return done(null, user);
         }catch(err){
             console.error(err);

@@ -2,8 +2,9 @@ import { Controller } from "../../types/controller.js";
 import { matchedData, validationResult } from "express-validator";
 import { ApiError } from "../../errorHandler.js";
 import { service } from "./authServices.js";
-import { RegistrationBody } from "../../types/userTypes.js";
+import { RegistrationBody, SafeUser } from "../../types/userTypes.js";
 import { use } from "passport";
+import { AuthenticationResult } from "../../types/responseTypes.js";
 
 const refresh: Controller =async (req, res, next) =>{
     //if refresh token valid  create new access token & refresh token
@@ -154,20 +155,52 @@ const localLogin: Controller =async (req, res, next) =>{
 }
 const googleCallBack: Controller =async (req, res, next) =>{
     try{
-        /*
-        {
-  id: '104253746046499342639',
-  displayName: 'Maya Maza',
-  name: { familyName: 'Maza', givenName: 'Maya' },
-  emails: [ { value: 'mayaofthevoid@gmail.com', verified: true } ],
-  photos: [
-    {
-      value: 'https://lh3.googleusercontent.com/a/ACg8ocKVmdYPNnu77es2jTgYejdqnK7nwzValKc-LN4uhWh4KKwpIA=s96-c'
-    }
-  ],
-        */
-       console.log('accessing google call back controller')
-        console.log(!!req.user? req.user: 'no req.user found')
+       if(!req.user) throw new Error('no user object is attached to req body')
+        const user : SafeUser= req.user;
+        const result = await service.startSession(user.id);
+
+        if(!result) throw new Error("could not generate session");
+
+        const production = process.env.NODE_ENV === 'production'
+
+        res.cookie('refreshToken', result.refreshToken, {
+            httpOnly: true,
+            secure: production,
+            signed: true,
+            sameSite: production ? "none" : "lax",
+            path:'/',
+            maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
+            //partitioned: true
+        });
+
+        res.cookie('threadId', result.threadId, {
+            httpOnly: true,
+            secure: production,
+            signed: true,
+            sameSite:production ? "none" : "lax",
+            path:'/',
+            maxAge: 1000 * 60 * 60 * 24 * 7,
+            //partitioned: true
+        });
+        // specify type for auth based endpoints
+        const resObject: AuthenticationResult ={
+            user:{
+                id: user.id,
+                email: user.email,
+                firstName: user.firstName,
+                lastName: user.lastName,
+                bio: user.bio,
+                photo: user.photo,
+                createdAt: user.createdAt,
+                isPrivate: user.isPrivate,
+                isVerified: user.isVerified
+            },
+            creds:{accessToken: result.accessToken},
+            redirect: null
+        }
+        res.status(200).json({
+            accessToken: result.accessToken
+        });
         res.redirect(`${process.env.WEB_CLIENT}`)
     }catch(err){
         next(err)

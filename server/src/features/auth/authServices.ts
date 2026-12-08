@@ -1,10 +1,11 @@
-import { loginBody, RegistrationBody } from "../../types/userTypes.js";
+import { loginBody, RegistrationBody, SafeUser } from "../../types/userTypes.js";
 import { prisma } from "../../lib/prisma.js";
 import { ApiError } from "../../errorHandler.js";
 import { Profile } from "passport-google-oauth20";
 import jwt from "jsonwebtoken";
 import crypto from 'crypto';
 import bcrypt from "bcryptjs";
+import { User } from "../../generated/prisma/client.js";
 
 const key = process.env.APIKEY
 
@@ -84,7 +85,7 @@ const login = async (data: loginBody) =>{
 //CUSTOM AUTH 
 const createAToken = async (userId: number)=>{
     const user = await prisma.user.findUnique({
-        where:{id: Number(userId)}
+        where:{id: userId}
     });
 
     //type narrowing
@@ -233,44 +234,59 @@ const removeTokenThread = async ( threadId: string ) =>{
         where:{threadId: threadId}
     })
 }
-const verifyGoogleUser = async (profile: Profile)=>{
+const verifyGoogleUser = async(profile: Profile): Promise<SafeUser> =>{
     // check if user already exists or create one
 
-    const firstName = profile._json.given_name;
-    const lastName = profile._json.family_name;
+    const firstName = profile.name?.givenName;
+    const lastName = profile.name?.familyName;
     const email = profile.emails?.[0];
     const rawProfile = (profile._json)
     if (!profile ||!firstName || !lastName || !email?.value || !email.verified)throw new Error('invalid profile object');
     
     let record = await prisma.user.findUnique({
         where: {googleId: rawProfile.sub},
-        select:{
-            password: false,
-            googleId: false,
-            appleId: false
+        omit:{
+            password: true,
+            googleId: true,
+            appleId: true
         }
     })
     
     if(!record){
         record = await prisma.user.create({
             data:{
-                googleId: rawProfile.sub,
+                googleId: profile.id,
                 firstName: firstName,
                 lastName: lastName,
                 email: email.value,
                 photo: profile.photos?.[0].value
             },
-        select:{
-            password: false,
-            googleId: false,
-            appleId: false
+        omit:{
+            password: true,
+            googleId: true,
+            appleId: true
         }
         })
     }
     return record
 }
-const getGooglUser = async (id: string)=>{
+const startSession = async (id: number)=>{
+    try{
+        //access token:-
+        const accessToken = await createAToken(id);
+        // creates a uuid for the A&T token thread
+        const sessionId = crypto.randomUUID()
+        // refresh token:-
+        const refreshToken = await createRToken(id,sessionId)
 
+        return{
+            threadId: sessionId,
+            accessToken,
+            refreshToken
+        }    
+    }catch(err){
+        console.log(err)
+    }
 }
 const service = {
     register,
@@ -284,7 +300,7 @@ const service = {
     createAToken,
     createRToken,
     verifyGoogleUser,
-    getGooglUser
+    startSession
 }
 export{
     service

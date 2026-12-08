@@ -1,5 +1,4 @@
-import { SrvRecord } from "node:dns"
-
+import { Prisma } from "../generated/prisma/client.js";
 //recieves email, password, firstname , lastname , date of birth
 type RegistrationBody={
     email: string,
@@ -12,7 +11,15 @@ type loginBody={
     email: string,
     password: string
 }
+type SafeUser = Prisma.UserGetPayload<{
+    omit: {
+        password: true;
+        googleId: true;
+        appleId: true;
+    };
+}>;
 export{
     RegistrationBody,
-    loginBody
+    loginBody,
+    SafeUser
 }
