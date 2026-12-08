@@ -31,7 +31,7 @@ const register = async(data: RegistrationBody) =>{
     return user; 
     
 }
-const login = async (data: loginBody) =>{
+const login = async (data: loginBody): Promise<SafeUser> =>{
     const {email, password} = data
     const user = await prisma.user.findUnique({
         where: {email: String(email)},
@@ -39,48 +39,40 @@ const login = async (data: loginBody) =>{
             id: true,
             email: true,
             password: true,
-            name: true,
+            firstName: true,
+            lastName: true,
             bio: true,
             photo: true,
             createdAt: true,
-            lastOnline: true,
-            isPrivate: true
+            isPrivate: true,
+            isVerified: true
         }
     })
     if(!user || !user.password) throw new Error("invalid login"); 
     const match = await bcrypt.compare(password, user.password);
     if(!match) throw new Error("invalid login");
-    //update last online date
-    await prisma.user.update({
-        where:{id: user.id},
-        data:{
-            lastOnline: new Date()
-        }
-    })
+    /*
     //access token:-
     const accessToken = await createAToken(user.id);
     
     // creates a uuid for the A&T token thread
     const sessionId = crypto.randomUUID()
-    // refresh token:-
+    
+    refresh token:-
     const refreshToken = await createRToken(user.id,sessionId)
-
-    return{
-        threadId: sessionId,
-        user:{
-            id: user.id,
-            email: user.email,
-            name: user.name,
-            bio: user.bio,
-            photo: user.photo,
-            createdAt: user.createdAt,
-            lastOnline: user.lastOnline,
-            isPrivate: user.isPrivate
-            
-        },
-        accessToken,
-        refreshToken
+    */
+    const safeUser: SafeUser={
+        id: user.id,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email,
+        isVerified: user.isVerified,
+        bio: user.bio,
+        photo: user.photo,
+        createdAt: user.createdAt,
+        isPrivate: user.isPrivate,
     }
+    return safeUser
 }
 //CUSTOM AUTH 
 const createAToken = async (userId: number)=>{
@@ -278,7 +270,6 @@ const startSession = async (id: number)=>{
         const sessionId = crypto.randomUUID()
         // refresh token:-
         const refreshToken = await createRToken(id,sessionId)
-
         return{
             threadId: sessionId,
             accessToken,
