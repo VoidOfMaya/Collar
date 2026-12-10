@@ -84,6 +84,7 @@ model Team {
   id              String            @id @default(uuid())
   name            String            
   createdAt       DateTime          @default(now())
+  //relation to team lead/manager/user
   //relation to company
   //relation to project
   //relation to members
@@ -114,17 +115,75 @@ model TeamMember{
   roleId          Int               @unique
   role            TeamRole          @relation(fields: [roleId], references: [id])
 }
-/*
-//project:{id,name,project_type,projectStatus,Locations[],teams[],Entries[],reminders[]}
-model Project{}
+
+//project:{id,name,projectStatus,Locations[],teams[],Entries[]}
+model Project{
+  id              String            @id @default(uuid())  
+  name            String
+  createdAt       DateTime          @default(now())
+  archivedAt      DateTime?          
+  status          ProjectStatus
+  //relation to company
+  //relation to team  
+  //relation to client
+  //relation to workEntries
+  //relation to location
+}
 //projectStatus: ['ACTIVE','ARCHIVED']
-model ProjectStatus{}
+enum ProjectStatus{
+  ACTIVE
+  ARCHIVED
+}
+
 //Location:{id,address_name,longitude,latitude,created_at}
-model Location{}
-//Work_entery:{id,location,project_id,user_id,title,discription,start_time,end_time,duration,reminders[],meta:{}}
-model WorkEntery{}
+model Location{
+  id              String            @id @default(uuid())
+  createdAt       DateTime          @default(now())
+  googlePlaceId   String            @unique
+  address         String
+  name            String?
+  longitude       Float
+  latitude        Float
+  //relation to project
+  @@index([latitude, longitude])
+}
+//Work_entery:{id,location,title,discription,start_time,end_time,duration,reminders[],meta:{}}
+//relational entities:{project_id}
+model WorkEntery{
+  id              String            @id @default(uuid())
+  entry           String
+  startedAt       DateTime          @default(now())
+  endDate         DateTime?
+  profit          Float?
+  expense         Float?
+  //relation to project
+  //relation to team
+  //relation to workType
+
+
+}
 //work_type:{id,name,discreption,workstat[]}
-model WorkType{}
+model WorkType{
+  id              String            @id @default(uuid())
+  title           String
+  info            String?
+  //relation to workentry
+  //relation to workstat
+}
 //workStat:{id,name,worktype_id}
-model WorkStat{}
-*/
+enum InputType{
+  NUMBER
+  BOOLEAN
+  TEXT
+
+}
+model WorkStat{
+  id              String            @id @default(uuid())
+  workTypeId String
+  name       String
+  type       InputType
+  unit       String?
+  sortOrder  Int      @default(0)
+  //relation to data TYPE
+  //relation to worktype
+}
