@@ -30,15 +30,13 @@ Instead of spending hours at the end of each month sorting through scattered not
     User: 
         { 
             id,
-            first_name,
-            last_name,
+            firstName,
+            lastName,
             email,
-            recovery_Email,
             varified,
-            DOB, //=> date of birth
             googleId,
             appleId,
-            hashed_password,
+            password,
             createdAt,
         },
     client:{
@@ -94,14 +92,13 @@ Instead of spending hours at the end of each month sorting through scattered not
             id,
             name,
             worktype_id
-        }
+        },
+    projectStatus: ['ACTIVE','ARCHIVED']
     project:{
             id,
             name => if no name givin assign (start date + workType.name )as default name,
-            work_type,
-            start_date,
-            end_date,
-            duration,
+            project_type,
+            projectStatus
             Locations[],
             teams[],
             Entries[],
@@ -110,6 +107,7 @@ Instead of spending hours at the end of each month sorting through scattered not
         },
     Work_entery:{
             id
+            location
             project_id
             user_id
             title,
@@ -121,11 +119,16 @@ Instead of spending hours at the end of each month sorting through scattered not
             meta:{},
 
         },
+
     Reminders:{
+        id,
+        projectId, //takes an enum of ReminderOwner can 
+        entryId,
+        authorId,
         created_At,
         active,
         due_date
-    }
+    },
 ```
 <b>Defining entity relations:-</b>
 
@@ -146,7 +149,7 @@ Instead of spending hours at the end of each month sorting through scattered not
     * if more then one team works on the same project under the same worktype then effectively are they one team?
 
 ## core MVP features:-
-1.  secure login with (local/android/apple) stratgies
+1.  secure login with (local/google) stratgies
 2.  workEntry logs containing
 ```json
     workEntry{
