@@ -35,7 +35,9 @@ model Company{
   //relation to employees and managers
   employees       Employee[]
   //relation to projects
+  projects        Project[]
   //relations to teams
+  teams           Team[]
 
 }
 // user identity
@@ -65,6 +67,7 @@ model User{
 model Employee {
   id              String            @id @default(uuid())
   isManager       Boolean           @default(false)
+  teamsManaged    Team[]
   //relaton to user
   userId          String            @unique
   user            User              @relation(fields: [userId],references: [id])    
@@ -85,11 +88,19 @@ model Team {
   name            String            
   createdAt       DateTime          @default(now())
   //relation to team lead/manager/user
+  managerId       String
+  manager         Employee          @relation(fields: [managerId],references: [id])
   //relation to company
+  companyId       String
+  company         Company           @relation(fields: [companyId],references: [id])
   //relation to project
+  projectId       String
+  project         Project         @relation(fields: [projectId],references: [id])
   //relation to members
   membersId      String[]
   members        TeamMember[]
+  //relation to workentry
+  workEntries    WorkEntery[]
 
 }
 //team_role:{id,name,discription}
@@ -115,7 +126,6 @@ model TeamMember{
   roleId          Int               @unique
   role            TeamRole          @relation(fields: [roleId], references: [id])
 }
-
 //project:{id,name,projectStatus,Locations[],teams[],Entries[]}
 model Project{
   id              String            @id @default(uuid())  
@@ -124,17 +134,21 @@ model Project{
   archivedAt      DateTime?          
   status          ProjectStatus
   //relation to company
+  companyId       String
+  company         Company           @relation(fields: [companyId],references: [id])
   //relation to team  
+  teams           Team[]
   //relation to client
   //relation to workEntries
+  workEntries     WorkEntery[]
   //relation to location
+  locations       Location[]
 }
 //projectStatus: ['ACTIVE','ARCHIVED']
 enum ProjectStatus{
   ACTIVE
   ARCHIVED
 }
-
 //Location:{id,address_name,longitude,latitude,created_at}
 model Location{
   id              String            @id @default(uuid())
@@ -145,6 +159,8 @@ model Location{
   longitude       Float
   latitude        Float
   //relation to project
+  projectId       String
+  project         Project           @relation(fields: [projectId], references: [id])
   @@index([latitude, longitude])
 }
 //Work_entery:{id,location,title,discription,start_time,end_time,duration,reminders[],meta:{}}
@@ -157,8 +173,14 @@ model WorkEntery{
   profit          Float?
   expense         Float?
   //relation to project
+  projectId       String
+  project         Project           @relation(fields: [projectId],references: [id])
   //relation to team
+  teamId          String
+  team            Team              @relation(fields: [teamId],references: [id])
   //relation to workType
+  workTypeId      String
+  workType        WorkType          @relation(fields: [workTypeId],references: [id])
 
 
 }
@@ -168,7 +190,9 @@ model WorkType{
   title           String
   info            String?
   //relation to workentry
+  workEntries     WorkEntery[]
   //relation to workstat
+  metrics      WorkStat[]
 }
 //workStat:{id,name,worktype_id}
 enum InputType{
@@ -179,11 +203,11 @@ enum InputType{
 }
 model WorkStat{
   id              String            @id @default(uuid())
-  workTypeId String
-  name       String
-  type       InputType
-  unit       String?
-  sortOrder  Int      @default(0)
-  //relation to data TYPE
+  name            String
+  type            InputType
+  unit            String?
+  sortOrder       Int               @default(0)
   //relation to worktype
+  workTypeId      String  
+  workType        WorkType          @relation(fields: [workTypeId], references: [id])
 }
