@@ -67,7 +67,6 @@ model User{
 model Employee {
   id              String            @id @default(uuid())
   isManager       Boolean           @default(false)
-  teamsManaged    Team[]
   //relaton to user
   userId          String?            @unique
   user            User?              @relation(fields: [userId],references: [id])    
@@ -75,7 +74,7 @@ model Employee {
   companyId       String
   employer        Company?          @relation(fields: [companyId],references: [id])
   //relation to team
-  team            TeamMember?
+  team            TeamMember[]
 
 }
 //client:{id,user_id,projects[],budget}
@@ -87,9 +86,7 @@ model Team {
   id              String            @id @default(uuid())
   name            String            
   createdAt       DateTime          @default(now())
-  //relation to team lead/manager/user
-  managerId       String
-  manager         Employee          @relation(fields: [managerId],references: [id])
+  //relation to team manager is defined in the teamMember entitys acting manager field
   //relation to company
   companyId       String
   company         Company           @relation(fields: [companyId],references: [id])
@@ -117,13 +114,13 @@ model TeamMember{
   joinedAt        DateTime          @default(now())
   actingManager   Boolean           @default(false)
   //relation to employee
-  employeeId      String            @unique
+  employeeId      String            
   member          Employee          @relation(fields: [employeeId], references: [id])
   //relation to team
   teamId          String
   team            Team              @relation(fields: [teamId], references: [id])
   // relation to role
-  roleId          Int               @unique
+  roleId          Int               
   role            TeamRole          @relation(fields: [roleId], references: [id])
   @@unique([employeeId, teamId])
 }

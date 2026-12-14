@@ -14,7 +14,7 @@ const newAccount=[
     body('birthDate').isDate().withMessage('birthDate must be of type Date'),
     body('password').trim().notEmpty().withMessage('password is required')
                     .isLength({min:8}).withMessage('password must atleast be 8 letters')
-                    .matches(/^[A-Za-z0-9\s.,!?@#$_-]+$/).withMessage('can only contain letters'),
+                    .matches(/^[\p{L}\p{N}\s.,!?@#$_-]+$/u).withMessage('can only contain letters'),
     body('passwordConfirmation').trim().notEmpty().withMessage('password is required')
         .custom((password, {req}) =>{
             const ogPass = req.body.password

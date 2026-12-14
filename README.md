@@ -165,3 +165,21 @@ Instead of spending hours at the end of each month sorting through scattered not
 3.  end of day reminder/notification if entry is not closed out, auto close on end of day
 4.  organizing data into a viewable/downloadable pdf file
 5. project ownership transfer between teams
+
+## authorization
+-   guests
+    -register
+    -log in with google
+-   registered users
+    - edit user settings
+-   verified users
+    - become business owner
+    - claim/create employee record 
+-   employee that is a users
+-   manager users
+    -   project crud
+    -   team crud
+    -   entry crud
+-   business owner user
+    -   company crud
+    -   employee/manager crud
