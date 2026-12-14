@@ -69,8 +69,8 @@ model Employee {
   isManager       Boolean           @default(false)
   teamsManaged    Team[]
   //relaton to user
-  userId          String            @unique
-  user            User              @relation(fields: [userId],references: [id])    
+  userId          String?            @unique
+  user            User?              @relation(fields: [userId],references: [id])    
   //relation to company
   companyId       String
   employer        Company?          @relation(fields: [companyId],references: [id])
@@ -125,6 +125,7 @@ model TeamMember{
   // relation to role
   roleId          Int               @unique
   role            TeamRole          @relation(fields: [roleId], references: [id])
+  @@unique([employeeId, teamId])
 }
 //project:{id,name,projectStatus,Locations[],teams[],Entries[]}
 model Project{
