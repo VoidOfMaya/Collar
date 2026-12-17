@@ -20,14 +20,39 @@ const isVerified: Controller =async (req, res, next)=>{
 }
 const isEmployee: Controller =async (req, res, next)=>{
     try {
+        if(!req.body.userId || !req.body.companyId)throw new Error('Authorization Failur, user or company id not provided')
+        const employee = await prisma.employee.findFirst({
+            where:{
+                AND:[
+                    {userId: req.body.userId},
+                    {companyId: req.body.companyId}
+                ]
+            }
+        })
+        if(!employee)throw new Error('no Employee record found for user at provided company')
+        return next()
         
     } catch (err) {
-        next(err)
+        return next(err)
     }  
 }
 const isManager: Controller =async (req, res, next)=>{
     try {
-        
+        if(!req.body.userId || !req.body.companyId)throw new Error('Authorization Failur, user or company id not provided')
+        const employee = await prisma.employee.findFirst({
+            where:{
+                AND:[
+                    {userId: req.body.userId},
+                    {companyId: req.body.companyId}
+                ]
+            },
+            select:{
+                isManager: true
+            }
+        })
+        if(!employee)throw new Error('no Employee record found for user at provided company')
+        if(!employee.isManager)throw new Error('Authorization Failed: unable to grant access')
+        return next()
     } catch (err) {
         
     }    
