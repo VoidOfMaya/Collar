@@ -75,7 +75,7 @@ const login = async (data: loginBody): Promise<SafeUser> =>{
     return safeUser
 }
 //CUSTOM AUTH 
-const createAToken = async (userId: number)=>{
+const createAToken = async (userId: string)=>{
     const user = await prisma.user.findUnique({
         where:{id: userId}
     });
@@ -90,17 +90,18 @@ const createAToken = async (userId: number)=>{
     )
     return accessToken
 }
-//updates last login
-const lastLoginUpdate = async(userId: number)=>{
+/*updates last login
+const lastLoginUpdate = async(userId: string)=>{
     await prisma.user.update({
-        where:{ id: Number(userId)},
+        where:{ id:userId},
         data:{
             lastOnline:  new Date()
         }
     })
 }
+*/
 // requires user object
-const createRToken = async (userId : number,threadId: string, token: string | null=null)=>{
+const createRToken = async (userId : string,threadId: string, token: string | null=null)=>{
     //creates a new token
     const refreshToken = crypto.randomBytes(32).toString('hex');
     const oneWeek = 7 * 24 * 60 * 60 * 1000; //one week in milliseconds
@@ -115,7 +116,7 @@ const createRToken = async (userId : number,threadId: string, token: string | nu
             data:{
                 token: refreshToken,           
                 expiresAt: experationDate,                   
-                userId: Number(userId),
+                userId: userId,
                 revoked: false,
                 threadId: threadId
             }
@@ -205,7 +206,7 @@ const getUpdatedtoken = async (threadId: string)=>{
     })
     return tokenHead
 }
-const getUserById = async (id: number) =>{
+const getUserById = async (id: string) =>{
     return await prisma.user.findUnique({where:{id: id}});
 }
 const revokeRtoken = async (token: string)=>{
@@ -262,7 +263,7 @@ const verifyGoogleUser = async(profile: Profile): Promise<SafeUser> =>{
     }
     return record
 }
-const startSession = async (id: number)=>{
+const startSession = async (id: string)=>{
     try{
         //access token:-
         const accessToken = await createAToken(id);
@@ -282,7 +283,6 @@ const startSession = async (id: number)=>{
 const service = {
     register,
     login,
-    lastLoginUpdate,
     validateRToken,
     getUpdatedtoken,
     getUserById,

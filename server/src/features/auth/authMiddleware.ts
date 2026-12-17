@@ -103,7 +103,7 @@ const validateRtoken: Controller = async(req, res, next)=>{
         next(new ApiError(401, 'Could not validate refreshToken'))
     }
 }
-const wipeTokenByUserId = async(id: number)=>{
+const wipeTokenByUserId = async(id: string)=>{
     await prisma.refreshToken.deleteMany({
         where:{ userId:id}
     }) 

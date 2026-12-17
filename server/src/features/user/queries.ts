@@ -16,6 +16,20 @@ const createUser: ()=>Promise<void> = async() =>{
    }
 }
 
+const verifyUser: (id: string)=>Promise<void> = async(id) =>{
+    if(!id) throw new Error('no user id provided')
+    try{
+        await prisma.user.update({
+            where: {id: id},
+            data:{
+                isVerified: true
+            }
+        })
+        console.log("account verified") ;
+   }catch(err){
+    console.log("could not create account");
+   }
+}
 const query ={
     createUser
 }
