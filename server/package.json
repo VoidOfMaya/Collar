@@ -17,16 +17,27 @@
     "pg": "^8.23.1"
   },
   "devDependencies": {
+    "@babel/core": "^8.1.9",
+    "@babel/preset-env": "^8.1.5",
+    "@babel/preset-typescript": "^8.1.8",
+    "@faker-js/faker": "^10.6.0",
+    "@jest/globals": "^30.5.2",
     "@types/cookie-parser": "^1.4.10",
+    "@types/cookie-signature": "^1.1.2",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
+    "@types/jest": "^30.0.0",
     "@types/node": "^26.6.11",
     "@types/passport": "^1.0.17",
     "@types/passport-google-oauth20": "^2.0.17",
     "@types/passport-jwt": "^4.0.2",
     "@types/passport-local": "^1.0.38",
     "@types/pg": "^8.23.1",
+    "@types/supertest": "^7.2.1",
+    "babel-jest": "^30.5.2",
+    "jest": "^30.5.2",
     "prisma": "^7.10.1",
+    "supertest": "^7.3.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   },
@@ -34,6 +45,8 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
-    "start": "node dist/server.js"
+    "start": "node dist/server.js",
+    "test": "NODE_OPTIONS=--experimental-vm-modules jest",
+    "typecheck": "tsc --noEmit"
   }
 }

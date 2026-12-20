@@ -1,5 +1,6 @@
 import express, {Application, Request, Response, NextFunction} from 'express';
 import { corsOpts } from './cors.js';
+import 'dotenv/config';
 import cors from 'cors';
 import passport from 'passport';
 import cookieParser from 'cookie-parser';
@@ -22,7 +23,7 @@ passportConfig();
 app.use(passport.initialize());
 
 //parse cookies
-//app.use(cookieParser(/*inserte a 32byte hex string cryptographic api key here*/));
+app.use(cookieParser(process.env.API_KEY));
 
 // Business API ENDPOINTS:-
 app.use("/auth",pipe.authRouter);

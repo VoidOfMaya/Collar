@@ -72,7 +72,6 @@ const passportConfig=()=>{
         }
     }))
 }
-
 const isAuthenticaterd= passport.authenticate('jwt',{session: false});
 
 const validateRtoken: Controller = async(req, res, next)=>{
