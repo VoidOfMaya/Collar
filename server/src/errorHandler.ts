@@ -1,7 +1,8 @@
+import { ValidationError } from "express-validator";
 export class ApiError extends Error {
     status: number;
     message: string;
-    details: any ;
+    details:Error[]|ValidationError[] |null | undefined ;
     log: boolean | string;
     constructor(status: number = 500, message: string = '', details = null,log = false) {
         super(message);

@@ -1,11 +1,11 @@
 import { Controller } from "../../types/controller.js";
 import { prisma } from "../../lib/prisma.js";
 
-const isVerified: Controller =async (req, res, next)=>{
-    if(!req.body.user.id) throw new Error('no user provided')
+const verified: Controller =async (req, res, next)=>{
+    if(!req.body.userId) throw new Error('no user provided')
     try {
         const user = await prisma.user.findUnique({
-            where: { id: req.body.user.id},
+            where: { id: req.body.userId},
             select:{
                 isVerified: true
             }
@@ -18,7 +18,7 @@ const isVerified: Controller =async (req, res, next)=>{
         return next(err)
     }
 }
-const isEmployee: Controller =async (req, res, next)=>{
+const employee: Controller =async (req, res, next)=>{
     try {
         if(!req.body.userId || !req.body.companyId)throw new Error('Authorization Failur, user or company id not provided')
         const employee = await prisma.employee.findFirst({
@@ -36,7 +36,7 @@ const isEmployee: Controller =async (req, res, next)=>{
         return next(err)
     }  
 }
-const isManager: Controller =async (req, res, next)=>{
+const manager: Controller =async (req, res, next)=>{
     try {
         if(!req.body.userId || !req.body.companyId)throw new Error('Authorization Failur, user or company id not provided')
         const employee = await prisma.employee.findFirst({
@@ -57,7 +57,7 @@ const isManager: Controller =async (req, res, next)=>{
         
     }    
 }
-const isBuisnessOwner: Controller =async (req, res, next)=>{
+const buisnessOwner: Controller =async (req, res, next)=>{
     try {
         if(!req.body.userId || !req.body.companyId)throw new Error('Authorization Failur, user or company id not provided')
         const companyOwnerId = await prisma.company.findUnique({
@@ -73,12 +73,12 @@ const isBuisnessOwner: Controller =async (req, res, next)=>{
         return next(err)
     }
 }
-const authUser={
-    isVerified,
-    isEmployee,
-    isManager,
-    isBuisnessOwner
+const authorize={
+    verified,
+    employee,
+    manager,
+    buisnessOwner
 }
 export{
-    authUser
+    authorize
 }
