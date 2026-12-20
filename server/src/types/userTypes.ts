@@ -1,4 +1,4 @@
-import { Prisma } from "../generated/prisma/client.js";
+import type { Prisma } from "../generated/prisma/client.js";
 //recieves email, password, firstname , lastname , date of birth
 type RegistrationBody={
     email: string,

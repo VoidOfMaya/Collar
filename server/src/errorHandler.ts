@@ -1,4 +1,4 @@
-import { ValidationError } from "express-validator";
+import type { ValidationError } from "express-validator";
 export class ApiError extends Error {
     status: number;
     message: string;

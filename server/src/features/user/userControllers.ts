@@ -1,4 +1,4 @@
-import { Controller } from "../../types/controller.js"
+import type { Controller } from "../../types/controller.js"
 
 const user: Controller =async (req, res, next) =>{
     try{

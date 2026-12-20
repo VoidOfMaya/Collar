@@ -1,11 +1,11 @@
-import { loginBody, RegistrationBody, SafeUser } from "../../types/userTypes.js";
+import type { loginBody, RegistrationBody, SafeUser } from "../../types/userTypes.js";
 import { prisma } from "../../lib/prisma.js";
 import { ApiError } from "../../errorHandler.js";
-import { Profile } from "passport-google-oauth20";
+import type { Profile } from "passport-google-oauth20";
 import jwt from "jsonwebtoken";
 import crypto from 'crypto';
 import bcrypt from "bcryptjs";
-import { User } from "../../generated/prisma/client.js";
+import type { User } from "../../generated/prisma/client.js";
 
 const key = process.env.APIKEY
 

@@ -1,14 +1,13 @@
 //passport local strategy
 import passport from "passport"; 
 import 'dotenv/config';
-import {ExtractJwt, Strategy as JwtStrategy} from "passport-jwt"
-import {Strategy as googleStrategy, Profile, StrategyOptionsWithRequest} from "passport-google-oauth20"
+import {Strategy as googleStrategy} from "passport-google-oauth20";
+import type {StrategyOptionsWithRequest}from "passport-google-oauth20";
 import { prisma } from "../../lib/prisma.js";
-import { Controller } from "../../types/controller.js";
+import type { Controller } from "../../types/controller.js";
 import { ApiError } from "../../errorHandler.js";
 import { service } from "./authServices.js";
-import { User } from "../../generated/prisma/client.js";
-import { SafeUser } from "../../types/userTypes.js";
+import type { SafeUser } from "../../types/userTypes.js";
 
 const key = process.env.API_KEY;
 if(!key){

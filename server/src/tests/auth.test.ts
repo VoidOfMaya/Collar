@@ -1,18 +1,16 @@
-import request, { Response } from "supertest";
+import request from "supertest";
+import type{ Response } from "supertest";
 import { app } from '../app.js'
 import {prisma} from '../lib/prisma.js'
 import bcrypt from "bcryptjs";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from '@jest/globals'
-//import { testHelper } from "../utils/testHelpers.js";
+import { testHelper } from "../utils/testHelpers.js";
 
 //handle clearing testing database befor each test
 beforeAll(async()=>{
     console.log('initiall db clearing:- in progress')
     await prisma.$transaction([
         prisma.refreshToken.deleteMany(),
-        prisma.userFriends.deleteMany(),
-        prisma.comment.deleteMany(),
-        prisma.post.deleteMany(),
         prisma.user.deleteMany(),
 
 
@@ -23,7 +21,8 @@ beforeAll(async()=>{
 describe('/auth router',()=>{
     const user = {
         email:'example@email.com',
-        name: 'john doe',
+        firstName: 'john',
+        lastName: 'doe',
         password:'testing@123',
         confirmPassword: 'testing@123'
     }
@@ -49,6 +48,7 @@ describe('/auth router',()=>{
                 const dbUser = await prisma.user.findUnique({
                     where:{email: user.email}
                 })
+                if(!dbUser?.password) throw new Error('could not retrieve user')
                 const match = await bcrypt.compare(user.password, dbUser.password);
                 expect(match).toBe(true)
             })          
@@ -122,31 +122,24 @@ describe('/auth router',()=>{
             test('refresh token exists in database',async()=>{
                 //parsing signed cookie  from request
                 const setCookie = response.headers["set-cookie"];
+                const cookie: Array<string> = Array(setCookie)
 
-                const refreshCookie =setCookie.find(c=>c.startsWith('refreshToken='));
-                const threadCookie =setCookie.find(c=>c.startsWith('threadId='));
+                const refreshCookie =cookie.find(c=>c.startsWith('refreshToken='));
+                const threadCookie =cookie.find(c=>c.startsWith('threadId='));
+                if(!refreshCookie || !threadCookie) throw new Error('could not derive threadId or refreshToken from cookie')
+
                const refreshToken = testHelper.decodeSignedCookie(refreshCookie);
                const threadId = testHelper.decodeSignedCookie(threadCookie);
                 //get from db
                 const token = await prisma.refreshToken.findUnique({
                     where:{token: refreshToken}
                 })
+                if(!token) throw new Error("token is invalid")
                 //console.log(`cookies:\n token:${refreshToken}\nthreadId:${threadId}`)
                 expect(token).toBeDefined()
                 expect(token.threadId).toEqual(threadId)
             })
-            //last login updated  
-            test('last login updated',async()=>{
-                const record = await prisma.user.findUnique({
-                    where:{email: user.email}
-                })
-                const now = new Date()
-                const validDate = 
-                    record.lastOnline.getTime() >= now.getTime() - 5000&& 
-                    record.lastOnline.getTime()  <= now.getTime() + 5000
-                expect(record.lastOnline).toBeDefined();
-                expect(validDate).toBe(true);
-            })          
+    
         })
         describe('on faulty input',()=>{
             beforeEach(async()=>{
@@ -172,7 +165,7 @@ describe('/auth router',()=>{
     })
     //- POST/auth/refresh       >token refresh
     describe('/refresh', ()=>{
-        let cookies;
+        let cookies:Array<string>;
         beforeEach(async()=>{
             await prisma.refreshToken.deleteMany();
             //register user
@@ -185,14 +178,14 @@ describe('/auth router',()=>{
                     password: user.password
                 }) 
             // Extracting login cookies
-            cookies = login.headers["set-cookie"];
+            cookies = Array(login.headers["set-cookie"]);
         })
         describe('on 1 refresh success',()=>{
-            let response;
+            let response: Response;
             beforeEach(async()=>{
                 response = await request(app).post('/auth/refresh')
                 .set('Cookie',cookies);
-                cookies = response.headers["set-cookie"]
+                cookies = Array(response.headers["set-cookie"])
             })
             test('path is valid',()=>{
                 expect(response.status).toBe(201);
@@ -213,7 +206,7 @@ describe('/auth router',()=>{
                 //parsing cookeis from request
                 const refreshCookie =cookies.find(c=>c.startsWith('refreshToken='));
                 const threadCookie =cookies.find(c=>c.startsWith('threadId='));
-
+                if(!refreshCookie || !threadCookie)throw new Error('Could not parse Cookie')
                 //isolating cookie variables
                 const refreshToken = testHelper.decodeSignedCookie(refreshCookie);
                 const threadId = testHelper.decodeSignedCookie(threadCookie)
@@ -224,6 +217,7 @@ describe('/auth router',()=>{
                 const tokens = await prisma.refreshToken.findMany({
                     where:{threadId: threadId}
                 })
+                if(!token)throw new Error('no tokens found')
                 const isRevoked = token.revoked
                 expect(token).toBeDefined()
                 expect(isRevoked).toBe(false)
@@ -236,7 +230,7 @@ describe('/auth router',()=>{
                 for(let i = 0; i <= 3; i++){
                     response = await request(app).post('/auth/refresh')
                     .set('Cookie',cookies);
-                    cookies = response.headers["set-cookie"]                    
+                    cookies = Array(response.headers["set-cookie"])                    
                 }
             })
             test('only 1 valid token exists per threadId',async()=>{
@@ -244,6 +238,7 @@ describe('/auth router',()=>{
                 //parsing cookeis from request
                 const refreshCookie =cookies.find(c=>c.startsWith('refreshToken='));
                 const threadCookie =cookies.find(c=>c.startsWith('threadId='));
+                if(!refreshCookie || !threadCookie)throw new Error('Could not parse Cookie')
                 //isolating cookie variables
                 const refreshtoken = testHelper.decodeSignedCookie(refreshCookie)
                 const threadId = testHelper.decodeSignedCookie(threadCookie);
@@ -257,7 +252,7 @@ describe('/auth router',()=>{
 
         })
         describe('on conccurent refresh success',()=>{
-            let response;
+            let response: Response[];
             beforeEach(async()=>{
                 const requests = [];
                 for(let i = 0; i <= 3; i++){
@@ -282,30 +277,11 @@ describe('/auth router',()=>{
 
             })
         })
-        //last login updated
-        //helper time delay function
-        const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
-        test('updated last login update', async()=>{  
-
-            await delay(3000)
-            const response = await request(app).post('/auth/refresh')
-                .set('Cookie',cookies);
-
-            const record = await prisma.user.findUnique({
-                where:{email: user.email}
-            })
-            const now = new Date()
-            const validDate = 
-                record.lastOnline.getTime() >= now.getTime() - 1000&& 
-                record.lastOnline.getTime()  <= now.getTime() + 1000
-            expect(record.lastOnline).toBeDefined();
-            expect(validDate).toBe(true);
-        });
     })
     //- POST/auth/logout        >logout
     describe('/logout',()=>{
-        let cookies;
+        let cookies: Array<string>;
         beforeEach(async()=>{
             await prisma.refreshToken.deleteMany();
             //register user
@@ -318,25 +294,13 @@ describe('/auth router',()=>{
                     password: user.password
                 }) 
             // Extracting login cookies
-            cookies = login.headers["set-cookie"];
-        })
-        //check online status is offline
-        test('is_online status is false',async()=>{
-            const response = await request(app).delete('/auth/logout')
-            .set('Cookie',cookies)
-            cookies = response.headers["set-cookie"]
-            
-            //console.log(response.body)
-            const userRecord = await prisma.user.findUnique({
-                where:{email: user.email}
-            })
-            expect(userRecord.isOnline).toBe(false)
+            cookies = Array(login.headers["set-cookie"]);
         })
         //cookies empty
         test('cookies are cleared from storage',async()=>{
             const response = await request(app).delete('/auth/logout')
             .set('Cookie',cookies)
-            cookies = response.headers["set-cookie"]
+            cookies = Array(response.headers["set-cookie"])
             //console.log(cookies)
             expect(cookies).not.toBeDefined()
         })

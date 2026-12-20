@@ -1,6 +1,6 @@
-import { Company } from "../../generated/prisma/client.js"
+import type{ Company } from "../../generated/prisma/client.js"
 import { prisma } from "../../lib/prisma.js"
-import { NewCompany } from "../../types/companyTypes.js"
+import type{ NewCompany } from "../../types/companyTypes.js"
 
 const createCompany = async (data: NewCompany): Promise<Company>=>{
 

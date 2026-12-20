@@ -1,4 +1,4 @@
-import { Router, Request, Response } from "express";
+import { Router } from "express";
 import { authControl } from "./authControllers.js";
 import { validate } from "./inputValidations.js";
 import { midware } from "../midware.js";

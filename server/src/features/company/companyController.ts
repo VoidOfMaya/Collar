@@ -1,4 +1,4 @@
-import { Controller } from "../../types/controller.js"
+import type{ Controller } from "../../types/controller.js"
 import { ApiError } from "../../errorHandler.js"
 import { matchedData, validationResult } from "express-validator"
 import { service } from "./companyServices.js"

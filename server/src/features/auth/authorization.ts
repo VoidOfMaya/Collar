@@ -1,4 +1,4 @@
-import { Controller } from "../../types/controller.js";
+import type { Controller } from "../../types/controller.js";
 import { prisma } from "../../lib/prisma.js";
 
 const verified: Controller =async (req, res, next)=>{

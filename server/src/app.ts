@@ -1,4 +1,5 @@
-import express, {Application, Request, Response, NextFunction} from 'express';
+import express from 'express';
+import type {Application, Request, Response, NextFunction} from 'express';
 import { corsOpts } from './cors.js';
 import 'dotenv/config';
 import cors from 'cors';

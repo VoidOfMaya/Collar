@@ -1,10 +1,10 @@
-import { Controller } from "../../types/controller.js";
+import type { Controller } from "../../types/controller.js";
 import { matchedData, validationResult } from "express-validator";
 import { ApiError } from "../../errorHandler.js";
 import { service } from "./authServices.js";
-import { RegistrationBody, SafeUser } from "../../types/userTypes.js";
-import { use } from "passport";
-import { AuthenticationResult } from "../../types/responseTypes.js";
+import type { RegistrationBody, SafeUser } from "../../types/userTypes.js";
+//import { use } from "passport";
+import type { AuthenticationResult } from "../../types/responseTypes.js";
 //user regestration 
 const register: Controller =async (req, res, next) =>{
     try{    
