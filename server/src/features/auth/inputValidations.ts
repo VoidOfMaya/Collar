@@ -15,7 +15,7 @@ const newAccount=[
     body('password').trim().notEmpty().withMessage('password is required')
                     .isLength({min:8}).withMessage('password must atleast be 8 letters')
                     .matches(/^[\p{L}\p{N}\s.,!?@#$_-]+$/u).withMessage('can only contain letters'),
-    body('passwordConfirmation').trim().notEmpty().withMessage('password is required')
+    body('confirmPassword').trim().notEmpty().withMessage('password is required')
         .custom((password, {req}) =>{
             const ogPass = req.body.password
             if(password !== ogPass){

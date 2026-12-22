@@ -1,4 +1,4 @@
-import type { Request, Response, NextFunction } from "express";
+import type { Request, Response, NextFunction, ErrorRequestHandler } from "express";
 
 export type Controller=(
     req: Request,
