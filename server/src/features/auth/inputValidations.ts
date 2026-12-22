@@ -11,7 +11,7 @@ const newAccount=[
     body('lastName').trim().notEmpty().withMessage('last name is required')
                      .isAlpha().withMessage('last name can only contain letters')
                      .isLength({min: 3, max: 25}).withMessage('range must be between 3- 12 characters'),
-    body('birthDate').isDate().withMessage('birthDate must be of type Date'),
+    //body('birthDate').isDate().withMessage('birthDate must be of type Date'),
     body('password').trim().notEmpty().withMessage('password is required')
                     .isLength({min:8}).withMessage('password must atleast be 8 letters')
                     .matches(/^[\p{L}\p{N}\s.,!?@#$_-]+$/u).withMessage('can only contain letters'),

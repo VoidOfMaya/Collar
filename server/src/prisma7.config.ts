@@ -11,7 +11,15 @@ export default defineConfig({
   migrations: {
     path: "prisma/migrations",
   },
+  
   datasource: {
-    url:env('DATABASE_URL'),
+    url: process.env.NODE_ENV === 'test'
+      ? env('COLLAR_TEST_DB') 
+      : env('DATABASE_URL')
   },
+/*
+  datasource: {
+  url:env('COLLAR_TEST_DB'),
+  }
+*/
 });
