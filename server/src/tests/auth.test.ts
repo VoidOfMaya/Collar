@@ -81,7 +81,7 @@ describe('/auth router',()=>{
 
     })
     //- POST/auth/login/local   >local strategy log in 
-    describe('/login/local ',()=>{
+    describe('/login ',()=>{
         beforeEach(async()=>{
             const sessions = await prisma.refreshToken.findMany();
             const users = await prisma.user.findMany()
@@ -92,7 +92,7 @@ describe('/auth router',()=>{
             beforeEach(async()=>{
                 await request(app).post('/auth/register')
                 .send(user)
-                response = await request(app).post('/auth/login/local')
+                response = await request(app).post('/auth/login')
                 .send({
                     email:user.email, 
                     password: user.password
@@ -107,7 +107,7 @@ describe('/auth router',()=>{
             })
             //access token exists
             test('access token exists',()=>{
-                expect(response.body.accessToken).toBeDefined();
+                expect(response.body.creds.accessToken).toBeDefined();
             })
             //refresh token and threadId cookies set
             test('refresh token and threadId Cookies set',()=>{
@@ -122,14 +122,17 @@ describe('/auth router',()=>{
             test('refresh token exists in database',async()=>{
                 //parsing signed cookie  from request
                 const setCookie = response.headers["set-cookie"];
-                const cookie: Array<string> = Array(setCookie)
+                console.log(setCookie)
+                const cookie: string[] = setCookie
 
                 const refreshCookie =cookie.find(c=>c.startsWith('refreshToken='));
                 const threadCookie =cookie.find(c=>c.startsWith('threadId='));
+                
                 if(!refreshCookie || !threadCookie) throw new Error('could not derive threadId or refreshToken from cookie')
 
                const refreshToken = testHelper.decodeSignedCookie(refreshCookie);
                const threadId = testHelper.decodeSignedCookie(threadCookie);
+               console.log(`RToken:${refreshToken} \nId:${threadId}`)
                 //get from db
                 const token = await prisma.refreshToken.findUnique({
                     where:{token: refreshToken}
@@ -147,17 +150,18 @@ describe('/auth router',()=>{
                 .send(user)                
             })
             test('on wrong credintials',async()=>{
-                const response = await request(app).post('/auth/login/local')
+                const response = await request(app).post('/auth/login')
                 .send({
                     email: 'userDoesnoeExist@gmail.com',
                     password: 'completelyFakePassword'
                 })
 
                 expect(response.status).toBe(401)
-                expect(response.body.error).toEqual('invalid login')
+                expect(response.body.error).toBeDefined()
+                expect(response.body.error.message).toEqual('invalid login')
             })
             test('on empty request',async ()=>{
-                const response = await request(app).post('/auth/login/local')
+                const response = await request(app).post('/auth/login')
                 expect(response.status).toBe(400)
             })            
         })
@@ -172,7 +176,7 @@ describe('/auth router',()=>{
             await request(app).post('/auth/register')
             .send(user)
             //login as user
-            const login = await request(app).post('/auth/login/local')
+            const login = await request(app).post('/auth/login')
             .send({
                     email:user.email, 
                     password: user.password
@@ -288,7 +292,7 @@ describe('/auth router',()=>{
             await request(app).post('/auth/register')
             .send(user)
             //login as user
-            const login = await request(app).post('/auth/login/local')
+            const login = await request(app).post('/auth/login')
             .send({
                     email:user.email, 
                     password: user.password

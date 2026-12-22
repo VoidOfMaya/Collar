@@ -24,10 +24,19 @@ const newAccount=[
             return true;
     })
 ]
-
+const login = [
+    body('email').trim().notEmpty().withMessage('Email is a required field')
+                 .isString().withMessage('Email field only accepts string type input')
+                 .isEmail().withMessage('Email format is invalid')
+                 .normalizeEmail(),
+    body('password').trim().notEmpty().withMessage('password is required')
+                    .isLength({min:8}).withMessage('password must atleast be 8 letters')
+                    .matches(/^[\p{L}\p{N}\s.,!?@#$_-]+$/u).withMessage('can only contain letters'),
+]
 
 const validate={
-    newAccount
+    newAccount,
+    login,
 }
 export{
     validate

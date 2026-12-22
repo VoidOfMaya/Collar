@@ -23,7 +23,7 @@ const register: Controller =async (req, res, next) =>{
 const localLogin: Controller =async (req, res, next) =>{
     //validation handler
     const errors = validationResult(req);
-    if(!errors.isEmpty()) throw new ApiError(400,"validation Error at user registration")
+    if(!errors.isEmpty()) throw new ApiError(400,"validation Error", errors.array())
     const data = matchedData(req);
     //logic
     try{

@@ -48,7 +48,7 @@ const login = async (data: loginBody): Promise<SafeUser> =>{
             isVerified: true
         }
     })
-    if(!user || !user.password) throw new Error("invalid login"); 
+    if(!user || !user.password) throw new ApiError(401,"invalid login"); 
     const match = await bcrypt.compare(password, user.password);
     if(!match) throw new Error("invalid login");
     /*
@@ -79,7 +79,7 @@ const createAToken = async (userId: string)=>{
     const user = await prisma.user.findUnique({
         where:{id: userId}
     });
-
+    const key = process.env.API_KEY;
     //type narrowing
     if(!user || !user.id) throw new Error("something went wrong, user or userId invalid");
     if(!key || typeof key !== "string") throw new Error("invalid api key")
@@ -90,16 +90,7 @@ const createAToken = async (userId: string)=>{
     )
     return accessToken
 }
-/*updates last login
-const lastLoginUpdate = async(userId: string)=>{
-    await prisma.user.update({
-        where:{ id:userId},
-        data:{
-            lastOnline:  new Date()
-        }
-    })
-}
-*/
+
 // requires user object
 const createRToken = async (userId : string,threadId: string, token: string | null=null)=>{
     //creates a new token
