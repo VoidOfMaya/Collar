@@ -9,7 +9,7 @@ import type { AuthenticationResult } from "../../types/responseTypes.js";
 const register: Controller =async (req, res, next) =>{
     try{    
     const errors = validationResult(req);
-    if(!errors.isEmpty()) throw new ApiError(400,"validation Error at user registration")
+    if(!errors.isEmpty()) throw new ApiError(400,"validation Error", errors.array())
     const data: RegistrationBody= matchedData(req);
     //register user to db
     await service.register(data)
